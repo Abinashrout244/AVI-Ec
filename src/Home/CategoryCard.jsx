@@ -2,21 +2,13 @@ import React, { useEffect } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
 
-// Same font link as the hero, so the card looks right on any page (injected once)
 const FONT_LINK =
   "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap";
 
 const serif = "font-['Instrument_Serif',Georgia,serif]";
 const sans = "font-['Hanken_Grotesk',system-ui,sans-serif]";
-
 const ease = [0.16, 1, 0.3, 1];
 
-/**
- * Props are unchanged so existing usages keep working:
- *  imgUrl, imgAlt, title, count, accent
- *  `emoji` is still accepted but no longer rendered (editorial look).
- *  New optional: `to` (default "/shop"), `index` (shows 01, 02… label)
- */
 const CategoryCard = ({
   imgUrl,
   imgAlt,
@@ -44,32 +36,37 @@ const CategoryCard = ({
     >
       <motion.article
         whileHover="hover"
-        className={`${sans} relative aspect-[3/4] overflow-hidden bg-[#150f1a] outline outline-1 -outline-offset-1 outline-white/10 transition-[outline-color] duration-500 group-hover:outline-white/25 group-focus-visible:outline-2 group-focus-visible:outline-[#c4a1f5] rounded-sm`}
+        className={`${sans} relative aspect-[3/4] overflow-hidden bg-[#150f1a] border border-white/[0.12] transition-colors duration-500 group-hover:border-[#c4a1f5]/50 group-focus-visible:outline-2 group-focus-visible:outline-[#c4a1f5]`}
       >
-        {/* Photograph: slightly muted, warms up on hover */}
+        {/* Full-body model image — object-contain prevents head/foot cropping */}
         <motion.img
           src={imgUrl}
           alt={imgAlt}
           loading="lazy"
           decoding="async"
-          className="h-full w-full object-cover saturate-[0.8] contrast-[1.05] transition-[filter] duration-700 group-hover:saturate-100"
-          variants={{ hover: { scale: reduce ? 1 : 1.05 } }}
+          className="h-full w-full object-contain object-bottom pt-8 pb-2 px-2 saturate-[0.88] contrast-[1.04] transition-[filter] duration-700 group-hover:saturate-100"
+          variants={{ hover: { scale: reduce ? 1 : 1.04 } }}
           transition={{ duration: 1.1, ease }}
         />
 
-        {/* Tonal grade + base gradient for type */}
-        <div className="absolute inset-0 bg-[#1a0f22]/20 mix-blend-multiply" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0d0910] via-[#0d0910]/30 to-transparent" />
+        {/* Soft bottom gradient so the title stays readable over shoes/denim */}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0d0910] via-[#0d0910]/25 to-transparent" />
 
-        {/* Top row: index + count */}
-        <div className="absolute inset-x-5 top-5 flex items-start justify-between text-[10px] font-medium uppercase tracking-[0.22em] text-white/70">
-          <span className="tabular-nums">
-            {index !== undefined ? String(index + 1).padStart(2, "0") : ""}
+        {/* Top row: numbered pin badge + count */}
+        <div className="absolute inset-x-4 top-4 flex items-center justify-between">
+          {index !== undefined ? (
+            <span className="grid h-6 w-6 place-items-center rounded-full border border-[#c4a1f5]/55 bg-[#150f1a]/85 text-[10px] font-semibold tabular-nums text-white backdrop-blur-md transition-colors duration-300 group-hover:bg-[#c4a1f5] group-hover:text-[#0d0910] group-hover:border-[#c4a1f5]">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+          ) : (
+            <span />
+          )}
+          <span className="text-[10px] font-medium uppercase tracking-[0.22em] text-white/60 tabular-nums">
+            {count}
           </span>
-          <span className="text-white/55">{count}</span>
         </div>
 
-        {/* Bottom: title, rule, arrow */}
+        {/* Bottom: title, arrow, hairline */}
         <div className="absolute inset-x-5 bottom-5">
           <div className="flex items-end justify-between gap-4">
             <h3
@@ -79,7 +76,7 @@ const CategoryCard = ({
             </h3>
             <svg
               viewBox="0 0 24 24"
-              className="mb-1 size-5 shrink-0 -translate-x-2 text-white/0 transition-all duration-500 ease-out group-hover:translate-x-0 group-hover:text-white"
+              className="mb-1 size-5 shrink-0 -translate-x-2 text-[#c4a1f5] opacity-0 transition-all duration-500 ease-out group-hover:translate-x-0 group-hover:opacity-100"
               fill="none"
               stroke="currentColor"
               strokeWidth="1.4"
@@ -91,8 +88,7 @@ const CategoryCard = ({
             </svg>
           </div>
 
-          {/* Hairline that draws in on hover, tinted by the accent prop */}
-          <div className="mt-4 h-px w-full bg-white/15">
+          <div className="mt-4 h-px w-full bg-white/[0.14]">
             <span
               className="block h-px w-8 transition-all duration-700 ease-out group-hover:w-full"
               style={{ backgroundColor: accent }}

@@ -19,18 +19,28 @@ import {
 import { useNavigate, Link } from "react-router-dom";
 import searchIcon from "../assets/icons/search-2.svg";
 import Select from "../components/Select";
-import { fetchProducts } from "../api.js";
 
 const BannerScene = lazy(() => import("./BannerScene.jsx"));
 const serif = "font-['Instrument_Serif',Georgia,serif]";
 const sans = "font-['Hanken_Grotesk',system-ui,sans-serif]";
 const TRENDING = [
-  "Electronics",
-  "Fashion",
-  "Beauty",
-  "Shoes",
-  "Bags",
-  "Phones",
+  { label: "Shoes", to: "/shop?item=tatum-5-orbit-copy" },
+  { label: "Hoodies", to: "/shop?item=hoodie-black" },
+  { label: "Sweatshirts", to: "/shop?item=sweatshirt" },
+  { label: "Tees", to: "/shop?item=tshirt" },
+  { label: "The City Edit", to: "/shop?look=0" },
+  { label: "Studio Day", to: "/shop?look=3" },
+];
+
+const RUNWAY_PRODUCTS = [
+  { id: "tatum-5-orbit-copy", name: "Air Jordan 12 Retro", category: "Shoes" },
+  { id: "tatum-5-orbit", name: "Tatum 5 Orbit", category: "Shoes" },
+  { id: "air-jordan-12-retro-copy", name: "Luka 5", category: "Shoes" },
+  { id: "tshirt", name: "Tshirt", category: "Apparel" },
+  { id: "sweatshirt", name: "Sweatshirt", category: "Apparel" },
+  { id: "sweatshirt-plus", name: "Sweatshirt Plus", category: "Hoodies" },
+  { id: "hoodie", name: "Hoodie", category: "Hoodies" },
+  { id: "hoodie-black", name: "Hoodie Black", category: "Hoodies" },
 ];
 
 const detectLowPower = () => {
@@ -88,7 +98,7 @@ const Banner = () => {
   const reduced = useReducedMotion();
 
   const [searchText, setSearchText] = useState("");
-  const [products, setProducts] = useState([]);
+  const [products] = useState(RUNWAY_PRODUCTS);
   const [open, setOpen] = useState(false);
   const [activeIdx, setActiveIdx] = useState(-1);
   const [sceneEnabled, setSceneEnabled] = useState(false);
@@ -116,20 +126,6 @@ const Banner = () => {
 
   useEffect(() => {
     setWebgl(detectWebGL());
-  }, []);
-
-  /* products */
-  useEffect(() => {
-    let alive = true;
-    fetchProducts()
-      .then((r) => {
-        const list = Array.isArray(r) ? r : r?.data || r?.products || [];
-        if (alive) setProducts(list);
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
   }, []);
 
   /* search (derived — no extra state/effect round trip) */
@@ -234,7 +230,8 @@ const Banner = () => {
   const goToProduct = useCallback(
     (item) => {
       setOpen(false);
-      navigate(`/shop/${item._id || item.id}`);
+      setSearchText(item.name || "");
+      navigate(`/shop?item=${encodeURIComponent(item._id || item.id)}`);
     },
     [navigate],
   );
@@ -245,9 +242,12 @@ const Banner = () => {
       goToProduct(results[activeIdx]);
       return;
     }
-    const query = searchText.trim();
+    if (results.length > 0) {
+      goToProduct(results[0]);
+      return;
+    }
     setOpen(false);
-    navigate(query ? `/shop?q=${encodeURIComponent(query)}` : "/shop");
+    navigate("/shop");
   };
 
   const onKeyDown = (e) => {
@@ -457,15 +457,14 @@ const Banner = () => {
               )}
             </AnimatePresence>
           </div>
-
           <div className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[10px] uppercase tracking-[0.2em] text-white/45 sm:mt-6 sm:gap-x-7 sm:tracking-[0.22em]">
-            {TRENDING.map((cat) => (
+            {TRENDING.map((item) => (
               <Link
-                key={cat}
-                to={`/shop?category=${encodeURIComponent(cat)}`}
-                className="py-1 transition-colors hover:text-white"
+                key={item.label}
+                to={item.to}
+                className="py-1 transition-colors hover:text-[#c4a1f5]"
               >
-                {cat}
+                {item.label}
               </Link>
             ))}
           </div>

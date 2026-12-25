@@ -1,316 +1,266 @@
-import React, { useEffect, useRef, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { ArrowLeft, Heart, ShoppingBag, Sparkles } from "lucide-react";
+import { addItem } from "../utilis/CartSlice";
+import { toggleWishlist } from "../utilis/WishlistSlice";
+import { addToast } from "../utilis/ToastSlice";
+import { RUNWAY_ITEMS, getProductById } from "../utilis/runwayCatalog";
 
-import Popularpost from "../Shop/Popularpost";
-import TagList from "./TagList";
-import ProductCarDisplay from "./ProductCarDisplay";
-import ReviewListpage from "./ReviewListpage";
+const FONT_LINK =
+  "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap";
 
-// Swiper for mobile
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Pagination, Navigation } from "swiper/modules";
+const serif = "font-['Instrument_Serif',Georgia,serif]";
+const sans = "font-['Hanken_Grotesk',system-ui,sans-serif]";
 
-import "swiper/css";
-import "swiper/css/pagination";
-import "swiper/css/navigation";
+const inr = (v) =>
+  new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(Number(v) || 0);
 
-const API_URL = "https://my-store-api-sgnu.onrender.com/";
-
-export default function Singleproduct() {
+const SingleProduct = () => {
   const { id } = useParams();
+  const dispatch = useDispatch();
+  const wishlistItems = useSelector((store) => store?.wishlist?.items || []);
 
-  const [product, setProduct] = useState(null);
-  const [activeImage, setActiveImage] = useState("");
-  const [isZoomed, setIsZoomed] = useState(false);
-  const zoomBoundsRef = useRef(null);
-  const zoomImageRef = useRef(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const product = getProductById(id);
+  const [selectedSize, setSelectedSize] = useState(
+    product?.sizes?.[0] || "Standard",
+  );
 
-  // Fetch a single product from the Render API.
   useEffect(() => {
-    const controller = new AbortController();
-
-    const fetchProduct = async () => {
-      setLoading(true);
-      setError("");
-      setProduct(null);
-      setActiveImage("");
-
-      try {
-        const response = await fetch(
-          `${API_URL}/products/${encodeURIComponent(id)}`,
-          { signal: controller.signal },
-        );
-
-        if (!response.ok) {
-          if (response.status === 404) {
-            throw new Error("Product not found.");
-          }
-
-          throw new Error(
-            `Unable to load product. Server returned ${response.status}.`,
-          );
-        }
-
-        const data = await response.json();
-
-        if (!data || typeof data !== "object" || !data.id) {
-          throw new Error("The API returned invalid product data.");
-        }
-
-        setProduct(data);
-        setActiveImage(
-          data.img || (Array.isArray(data.images) ? data.images[0] : "") || "",
-        );
-      } catch (err) {
-        if (err.name !== "AbortError") {
-          console.error("Error fetching product:", err);
-          setError(err.message || "Failed to load product.");
-          setProduct(null);
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    if (id) {
-      fetchProduct();
-    } else {
-      setError("Product ID is missing.");
-      setLoading(false);
+    if (!document.querySelector(`link[href="${FONT_LINK}"]`)) {
+      const l = document.createElement("link");
+      l.rel = "stylesheet";
+      l.href = FONT_LINK;
+      document.head.appendChild(l);
     }
+  }, []);
 
-    return () => controller.abort();
-  }, [id]);
+  useEffect(() => {
+    if (product?.sizes?.length) {
+      setSelectedSize(product.sizes[0]);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [id, product]);
 
-  // Loading state
-  if (loading) {
+  if (!product) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-[#05070e] text-white">
-        <div className="w-10 h-10 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />
-        <span className="text-sm text-slate-400 font-medium">
-          Loading product...
-        </span>
-      </div>
-    );
-  }
-
-  // Error or product not found state
-  if (error || !product) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-[#05070e] px-4 text-white">
-        <div className="text-5xl">📦</div>
-
-        <h2 className="text-xl font-semibold">
-          {error === "Product not found."
-            ? "Product not found"
-            : "Unable to load product"}
-        </h2>
-
-        <p className="max-w-md text-center text-sm text-slate-400">
-          {error || "This product may no longer be available."}
+      <div
+        className={`${sans} flex min-h-screen flex-col items-center justify-center bg-[#0d0910] px-6 text-center text-[#f4f1f8]`}
+      >
+        <h1 className={`${serif} text-4xl italic text-white`}>
+          Piece not found.
+        </h1>
+        <p className="mt-2 text-xs text-white/50">
+          We couldn’t find a product matching “{id}”.
         </p>
-
         <Link
           to="/shop"
-          className="rounded-full bg-amber-400 px-6 py-3 font-semibold text-black transition hover:bg-amber-300"
+          className="mt-8 border border-[#d9b55f] bg-[#d9b55f] px-8 py-3.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0d0910] transition-colors hover:bg-transparent hover:text-[#d9b55f]"
         >
-          Back to shop
+          Back to Runway
         </Link>
       </div>
     );
   }
 
-  // Main image first, followed by the remaining gallery images.
-  // Supports products containing either img, images, or both.
-  const images = [
-    ...new Set(
-      [
-        product.img,
-        ...(Array.isArray(product.images) ? product.images : []),
-      ].filter((image) => typeof image === "string" && image.trim().length > 0),
-    ),
-  ];
+  const isWishlisted = wishlistItems.some((item) => item.id === product.id);
+  const related = RUNWAY_ITEMS.filter((p) => p.id !== product.id).slice(0, 4);
 
-  // Handle products that have no images.
-  const displayImages = images.length > 0 ? images : [];
-
-  const handleZoomEnter = (e) => {
-    const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
-    zoomBoundsRef.current = { left, top, width, height };
-    setIsZoomed(true);
+  const handleAddToCart = () => {
+    dispatch(
+      addItem({
+        id: product.id,
+        seller: product.vendor,
+        name: product.name,
+        img: product.image,
+        price: product.price,
+        size: selectedSize,
+        color: "",
+      }),
+    );
+    dispatch(
+      addToast({
+        type: "success",
+        message: `${product.name} (${selectedSize}) added to cart`,
+      }),
+    );
   };
 
-  const handleMouseMove = (e) => {
-    const bounds = zoomBoundsRef.current;
-    if (!bounds || !zoomImageRef.current) return;
-
-    const x = ((e.clientX - bounds.left) / bounds.width) * 100;
-    const y = ((e.clientY - bounds.top) / bounds.height) * 100;
-    zoomImageRef.current.style.transformOrigin = `${x}% ${y}%`;
+  const handleWishlist = () => {
+    dispatch(
+      toggleWishlist({
+        id: product.id,
+        name: product.name,
+        img: product.image,
+        price: product.price,
+        category: product.category,
+        seller: product.vendor,
+      }),
+    );
+    dispatch(
+      addToast({
+        type: isWishlisted ? "info" : "success",
+        message: isWishlisted ? "Removed from wishlist" : "Saved to wishlist",
+      }),
+    );
   };
 
   return (
-    <div className="min-h-screen bg-[#05070e] text-slate-100">
-      <div className="max-w-[1440px] mx-auto pt-20 pb-16 px-4 md:px-8">
-        {/* Breadcrumb */}
-        <nav className="flex items-center gap-1.5 text-xs text-slate-400 mb-6 overflow-x-auto whitespace-nowrap py-1">
-          <Link to="/" className="hover:text-amber-400 transition-colors">
-            Home
-          </Link>
+    <div
+      className={`${sans} min-h-screen bg-[#0d0910] px-4 pb-20 pt-28 text-[#f4f1f8] sm:px-6 md:px-10`}
+      style={{
+        background:
+          "radial-gradient(ellipse 65% 45% at 50% 0%, rgba(196,161,245,0.08), transparent 72%), #0d0910",
+      }}
+    >
+      <div className="mx-auto max-w-6xl">
+        {/* Back link */}
+        <Link
+          to="/shop"
+          className="mb-8 inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] text-white/55 transition-colors hover:text-[#c4a1f5]"
+        >
+          <ArrowLeft size={14} />
+          <span>Back to Runway</span>
+        </Link>
 
-          <span className="text-slate-600">›</span>
-
-          <Link to="/shop" className="hover:text-amber-400 transition-colors">
-            Shop
-          </Link>
-
-          <span className="text-slate-600">›</span>
-
-          <span className="text-slate-400">
-            {product.category || "Products"}
-          </span>
-
-          <span className="text-slate-600">›</span>
-
-          <span className="text-amber-300 font-medium truncate max-w-[260px]">
-            {product.name || "Product"}
-          </span>
-        </nav>
-
-        {/* Product showcase */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-16">
-          {/* Left: Product gallery */}
-          <div className="lg:col-span-5 lg:sticky lg:top-24 flex flex-col-reverse md:flex-row gap-3">
-            {/* Desktop thumbnails */}
-            <div className="hidden md:flex flex-col gap-2.5 w-18 flex-shrink-0">
-              {displayImages.map((imgUrl, idx) => {
-                const isActive = imgUrl === activeImage;
-
-                return (
-                  <button
-                    key={`${imgUrl}-${idx}`}
-                    type="button"
-                    onMouseEnter={() => setActiveImage(imgUrl)}
-                    onClick={() => setActiveImage(imgUrl)}
-                    aria-label={`View product image ${idx + 1}`}
-                    aria-pressed={isActive}
-                    className={`relative rounded-xl overflow-hidden border-2 transition-all p-1 bg-slate-900/80 ${
-                      isActive
-                        ? "border-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.35)] scale-[1.02]"
-                        : "border-white/10 hover:border-white/30 opacity-70 hover:opacity-100"
-                    }`}
-                  >
-                    <img
-                      src={imgUrl}
-                      alt={`${product.name || "Product"} thumbnail ${idx + 1}`}
-                      loading="lazy"
-                      className="w-14 h-14 object-contain rounded-lg"
-                    />
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Main image stage */}
-            <div className="relative flex-1 aspect-square rounded-2xl overflow-hidden border border-white/10 bg-gradient-to-b from-white/[0.06] to-white/[0.02] backdrop-blur-xl flex items-center justify-center group">
-              {/* Authenticity badge */}
-              <div className="absolute top-3 left-3 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-400/10 border border-amber-400/30 text-amber-300 text-[11px] font-bold tracking-wider">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                VERIFIED AUTHENTIC
-              </div>
-
-              {displayImages.length > 0 ? (
-                <>
-                  {/* Mobile Swiper */}
-                  <div className="md:hidden w-full h-full">
-                    <Swiper
-                      key={product.id}
-                      modules={[Pagination, Navigation]}
-                      pagination={{ clickable: true }}
-                      navigation={displayImages.length > 1}
-                      loop={displayImages.length > 1}
-                      className="w-full h-full pb-8"
-                      onSlideChange={(swiper) => {
-                        setActiveImage(
-                          displayImages[swiper.realIndex] || displayImages[0],
-                        );
-                      }}
-                    >
-                      {displayImages.map((imgUrl, idx) => (
-                        <SwiperSlide key={`${imgUrl}-${idx}`}>
-                          <div className="w-full h-full p-6 flex items-center justify-center">
-                            <img
-                              src={imgUrl}
-                              alt={`${product.name || "Product"} ${idx + 1}`}
-                              className="max-h-[320px] max-w-full object-contain drop-shadow-2xl"
-                            />
-                          </div>
-                        </SwiperSlide>
-                      ))}
-                    </Swiper>
-                  </div>
-
-                  {/* Desktop zoomable image */}
-                  <div
-                    className="hidden md:flex w-full h-full cursor-crosshair items-center justify-center p-8 overflow-hidden"
-                    onMouseEnter={handleZoomEnter}
-                    onMouseLeave={() => {
-                      zoomBoundsRef.current = null;
-                      setIsZoomed(false);
-                    }}
-                    onMouseMove={handleMouseMove}
-                  >
-                    <img
-                      ref={zoomImageRef}
-                      src={activeImage || displayImages[0]}
-                      alt={product.name || "Product"}
-                      onError={(e) => {
-                        e.currentTarget.onerror = null;
-                        e.currentTarget.style.visibility = "hidden";
-                      }}
-                      className="max-h-full max-w-full object-contain transition-transform duration-150 drop-shadow-[0_15px_30px_rgba(0,0,0,0.7)]"
-                      style={{
-                        transform: isZoomed ? "scale(2.2)" : "scale(1)",
-                        transformOrigin: "50% 50%",
-                      }}
-                    />
-                  </div>
-
-                  <div className="hidden md:block absolute bottom-3 right-3 text-[10px] text-slate-400 bg-black/60 backdrop-blur-md px-2 py-1 rounded-md border border-white/5 pointer-events-none">
-                    Hover to zoom
-                  </div>
-                </>
-              ) : (
-                <div className="flex flex-col items-center justify-center gap-3 text-slate-400">
-                  <span className="text-5xl">📷</span>
-                  <p className="text-sm">No product images available</p>
-                </div>
-              )}
+        {/* Product Detail Grid */}
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-12">
+          {/* Image */}
+          <div className="md:col-span-6">
+            <div className="relative flex aspect-[4/5] items-center justify-center overflow-hidden border border-white/[0.12] bg-[#150f1a] p-8">
+              <img
+                src={product.image}
+                alt={product.name}
+                className="h-full w-full object-contain drop-shadow-[0_24px_40px_rgba(0,0,0,0.55)]"
+              />
+              <span className="absolute left-4 top-4 border border-[#c4a1f5]/35 bg-[#0d0910]/80 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.2em] text-[#c4a1f5]">
+                {product.category}
+              </span>
             </div>
           </div>
 
-          {/* Right: Buying details */}
-          <div className="lg:col-span-7">
-            <ProductCarDisplay product={product} />
+          {/* Info */}
+          <div className="flex flex-col justify-center md:col-span-6">
+            <p className="text-[10px] font-medium uppercase tracking-[0.28em] text-white/45">
+              {product.vendor}
+            </p>
+
+            <h1
+              className={`${serif} mt-2 text-5xl font-normal italic leading-none tracking-[-0.02em] text-white md:text-6xl`}
+            >
+              {product.name}
+            </h1>
+
+            <p className={`${serif} mt-5 text-3xl text-[#d9b55f] tabular-nums`}>
+              {inr(product.price)}
+            </p>
+
+            <p className="mt-5 max-w-md text-sm font-light leading-relaxed text-white/60">
+              {product.description}
+            </p>
+
+            {/* Size picker */}
+            <div className="mt-8">
+              <span className="mb-3 block text-[10px] font-medium uppercase tracking-[0.22em] text-white/55">
+                {product.legend}:{" "}
+                <strong className="text-white">{selectedSize}</strong>
+              </span>
+              <div className="flex flex-wrap gap-2.5">
+                {product.sizes.map((size) => {
+                  const active = selectedSize === size;
+                  return (
+                    <button
+                      key={size}
+                      type="button"
+                      onClick={() => setSelectedSize(size)}
+                      className={`min-h-[42px] min-w-[48px] rounded-full border px-4 text-xs font-medium transition-colors ${
+                        active
+                          ? "border-[#c4a1f5] bg-[#c4a1f5] text-[#0d0910]"
+                          : "border-white/[0.16] bg-transparent text-white/75 hover:border-[#c4a1f5]"
+                      }`}
+                    >
+                      {size}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Actions */}
+            <div className="mt-10 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={handleAddToCart}
+                className="flex flex-1 items-center justify-center gap-2.5 border border-[#d9b55f] bg-[#d9b55f] px-8 py-4 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0d0910] transition-colors hover:bg-transparent hover:text-[#d9b55f]"
+              >
+                <ShoppingBag size={15} />
+                <span>Add to bag</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleWishlist}
+                aria-label="Toggle wishlist"
+                className={`flex h-[52px] w-[52px] items-center justify-center border transition-colors ${
+                  isWishlisted
+                    ? "border-[#c4a1f5] bg-[#c4a1f5]/15 text-[#c4a1f5]"
+                    : "border-white/[0.16] text-white/65 hover:border-[#c4a1f5] hover:text-[#c4a1f5]"
+                }`}
+              >
+                <Heart
+                  size={18}
+                  className={isWishlisted ? "fill-[#c4a1f5]" : ""}
+                />
+              </button>
+            </div>
+
+            <Link
+              to={`/shop?item=${encodeURIComponent(product.id)}`}
+              className="mt-4 inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-[#c4a1f5] transition-colors hover:text-white"
+            >
+              <Sparkles size={13} />
+              <span>View this piece on the Runway</span>
+            </Link>
           </div>
         </div>
 
-        {/* Product details, reviews and sidebar */}
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          <div className="lg:col-span-3">
-            <ReviewListpage />
-          </div>
-
-          <div className="lg:col-span-1 flex flex-col gap-6">
-            <Popularpost />
-            <TagList />
+        {/* Related Pieces */}
+        <div className="mt-20 border-t border-white/[0.12] pt-12">
+          <h2 className={`${serif} mb-8 text-3xl italic text-white`}>
+            More from the runway
+          </h2>
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
+            {related.map((item) => (
+              <Link
+                key={item.id}
+                to={`/shop/${item.id}`}
+                className="group block"
+              >
+                <div className="aspect-[3/4] overflow-hidden border border-white/[0.1] bg-[#150f1a] p-4 transition-colors group-hover:border-[#c4a1f5]/50">
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    loading="lazy"
+                    className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
+                  />
+                </div>
+                <p className="mt-2.5 text-xs font-medium text-white group-hover:text-[#c4a1f5]">
+                  {item.name}
+                </p>
+                <p className={`${serif} mt-0.5 text-lg text-[#d9b55f]`}>
+                  {inr(item.price)}
+                </p>
+              </Link>
+            ))}
           </div>
         </div>
       </div>
     </div>
   );
-}
+};
+
+export default SingleProduct;

@@ -6,7 +6,7 @@ const FONT_LINK =
 
 const sans = "font-['Hanken_Grotesk',system-ui,sans-serif]";
 
-const FILTERS = ["All", "Shoes", "Bags", "Phones", "Beauty"];
+const FILTERS = ["All", "Shoes", "Apparel", "Hoodies", "Accessories"];
 
 const CategoryShowcaseHeader = ({ filterItem, active }) => {
   const reduce = useReducedMotion();

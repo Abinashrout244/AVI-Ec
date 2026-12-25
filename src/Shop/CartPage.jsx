@@ -1,11 +1,10 @@
-import React, { useEffect, useState } from "react";
+﻿import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import CartProduct from "../Shop/CartProduct";
 import HeroBanner from "../components/HeroBanner";
 import { Link, useNavigate } from "react-router-dom";
 import Modal from "./Modal";
 import { clearCart } from "../utilis/CartSlice";
-import { fetchProducts } from "../api.js";
 import {
   ShoppingBag,
   ArrowRight,
@@ -18,6 +17,12 @@ import {
   ChevronDown,
   RotateCcw,
 } from "lucide-react";
+
+const FONT_LINK =
+  "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap";
+
+const serif = "font-['Instrument_Serif',Georgia,serif]";
+const sans = "font-['Hanken_Grotesk',system-ui,sans-serif]";
 
 const INDIAN_STATES = [
   "Telangana",
@@ -44,19 +49,9 @@ const CartPage = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  // Product data from your Fake API
-  const [products, setProducts] = useState([]);
-  const [productsLoading, setProductsLoading] = useState(false);
-  const [productsError, setProductsError] = useState("");
-
   // Quick-view modal
   const [selectedItem, setSelectedItem] = useState(null);
-
-  const selectedProduct = selectedItem
-    ? products.find(
-        (product) => String(product.id) === String(selectedItem.id),
-      ) || selectedItem
-    : null;
+  const selectedProduct = selectedItem;
 
   // Coupon state
   const [couponCode, setCouponCode] = useState("");
@@ -69,49 +64,12 @@ const CartPage = () => {
   const [shippingCalculated, setShippingCalculated] = useState(false);
   const [shippingMessage, setShippingMessage] = useState("");
 
-  // Fetch products from the API
   useEffect(() => {
-    let isMounted = true;
-
-    const loadProducts = async () => {
-      try {
-        setProductsLoading(true);
-        setProductsError("");
-
-        const result = await fetchProducts();
-
-        // Support common API response formats
-        const productList = Array.isArray(result)
-          ? result
-          : Array.isArray(result?.data)
-            ? result.data
-            : Array.isArray(result?.products)
-              ? result.products
-              : [];
-
-        if (isMounted) {
-          setProducts(productList);
-        }
-      } catch (error) {
-        console.error("Failed to load products:", error);
-
-        if (isMounted) {
-          setProductsError(
-            "Unable to load product details. Please check your API connection.",
-          );
-        }
-      } finally {
-        if (isMounted) {
-          setProductsLoading(false);
-        }
-      }
-    };
-
-    loadProducts();
-
-    return () => {
-      isMounted = false;
-    };
+    if (document.querySelector(`link[href="${FONT_LINK}"]`)) return;
+    const l = document.createElement("link");
+    l.rel = "stylesheet";
+    l.href = FONT_LINK;
+    document.head.appendChild(l);
   }, []);
 
   // Cart calculations
@@ -141,7 +99,6 @@ const CartPage = () => {
 
     if (normalizedCode === "AVI10" || normalizedCode === "SAVE10") {
       const discountValue = Math.round(subtotal * 0.1);
-
       setDiscount(discountValue);
       setCouponMessage({
         type: "success",
@@ -171,44 +128,61 @@ const CartPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#03050C] text-slate-100 selection:bg-amber-400 selection:text-black">
+    <div
+      className={`${sans} min-h-screen bg-[#0d0910] text-[#f4f1f8] selection:bg-[#c4a1f5] selection:text-[#0d0910]`}
+      style={{
+        background:
+          "radial-gradient(ellipse 65% 45% at 50% 0%, rgba(196,161,245,0.08), transparent 72%), #0d0910",
+      }}
+    >
       <HeroBanner title="Shopping Bag" page="Cart" />
 
-      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-16 lg:px-8">
+      <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
         {CartItem.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-3xl border border-white/5 bg-slate-900/40 px-4 py-24 text-center backdrop-blur-xl">
-            <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full border border-amber-400/20 bg-amber-400/10 text-amber-400 shadow-[0_0_30px_rgba(251,191,36,0.15)]">
-              <ShoppingBag size={36} />
+          <div className="flex flex-col items-center justify-center border border-white/[0.12] bg-[#150f1a] px-6 py-24 text-center">
+            <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full border border-[#c4a1f5]/40 bg-[#c4a1f5]/10 text-[#c4a1f5]">
+              <ShoppingBag size={28} strokeWidth={1.5} />
             </div>
 
-            <h1 className="text-2xl font-extrabold tracking-tight text-white md:text-3xl">
-              Your bag is currently empty
+            <p className="mb-3 text-[10px] font-medium uppercase tracking-[0.3em] text-white/50">
+              Shopping Bag
+            </p>
+
+            <h1
+              className={`${serif} text-4xl font-normal italic tracking-[-0.02em] text-white md:text-5xl`}
+            >
+              Your bag is currently empty.
             </h1>
 
-            <p className="mt-2 max-w-sm text-sm leading-relaxed text-slate-400">
-              Explore our hand-picked curated edits across electronics, luxury
-              apparel, and home essentials.
+            <p className="mt-3 max-w-sm text-xs leading-relaxed text-white/55">
+              Explore our curated runway edit and add your favorite pieces to
+              begin checkout.
             </p>
 
             <Link
               to="/shop"
-              className="mt-8 inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 px-8 py-3.5 text-xs font-bold uppercase tracking-widest text-slate-950 shadow-[0_10px_25px_rgba(251,191,36,0.35)] transition-all hover:shadow-[0_15px_35px_rgba(251,191,36,0.5)] active:scale-95"
+              className="group mt-8 inline-flex items-center gap-2.5 border border-[#d9b55f] bg-[#d9b55f] px-9 py-4 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0d0910] transition-colors duration-300 hover:bg-transparent hover:text-[#d9b55f]"
             >
               <span>Start Shopping</span>
-              <ArrowRight size={15} />
+              <ArrowRight
+                size={15}
+                className="transition-transform duration-300 group-hover:translate-x-1"
+              />
             </Link>
           </div>
         ) : (
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
             {/* Cart items */}
             <div className="flex flex-col gap-6 lg:col-span-8">
-              <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                <div className="flex items-center gap-3">
-                  <h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
-                    Cart Items
+              <div className="flex items-end justify-between border-b border-white/[0.12] pb-5">
+                <div className="flex items-baseline gap-4">
+                  <h2
+                    className={`${serif} text-3xl font-normal tracking-[-0.02em] text-white sm:text-4xl`}
+                  >
+                    Cart <span className="italic text-[#c4a1f5]">items.</span>
                   </h2>
 
-                  <span className="rounded-full border border-amber-400/25 bg-amber-400/10 px-2.5 py-0.5 text-xs font-bold text-amber-300">
+                  <span className="text-[10px] font-medium uppercase tracking-[0.22em] text-white/55 tabular-nums">
                     {totalItemsCount} {totalItemsCount === 1 ? "item" : "items"}
                   </span>
                 </div>
@@ -220,14 +194,14 @@ const CartPage = () => {
                     setDiscount(0);
                     setCouponMessage(null);
                   }}
-                  className="flex items-center gap-1.5 text-xs text-rose-400/80 transition-colors hover:text-rose-400"
+                  className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.2em] text-white/45 transition-colors hover:text-rose-400"
                 >
                   <Trash2 size={13} />
                   <span>Clear Bag</span>
                 </button>
               </div>
 
-              <div className="hidden grid-cols-12 rounded-xl border border-white/5 bg-white/[0.03] px-5 py-3 text-xs font-semibold uppercase tracking-wider text-slate-400 md:grid">
+              <div className="hidden grid-cols-12 border border-white/[0.1] bg-[#150f1a] px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/45 md:grid">
                 <span className="col-span-6">Product Details</span>
                 <span className="col-span-2 text-center">Price</span>
                 <span className="col-span-2 text-center">Quantity</span>
@@ -245,28 +219,28 @@ const CartPage = () => {
               </div>
 
               {/* Trust badges */}
-              <div className="mt-2 grid grid-cols-3 gap-3 rounded-2xl border border-white/5 bg-white/[0.02] p-4 text-[11px] text-slate-400">
+              <div className="mt-2 grid grid-cols-3 border border-white/[0.1] bg-[#150f1a] p-4 text-[10px] uppercase tracking-[0.16em] text-white/55">
                 <div className="flex items-center justify-center gap-2">
-                  <ShieldCheck size={16} className="text-amber-400" />
+                  <ShieldCheck size={15} className="text-[#c4a1f5]" />
                   <span>100% Authentic</span>
                 </div>
 
-                <div className="flex items-center justify-center gap-2 border-x border-white/10">
-                  <Truck size={16} className="text-amber-400" />
+                <div className="flex items-center justify-center gap-2 border-x border-white/[0.1]">
+                  <Truck size={15} className="text-[#d9b55f]" />
                   <span>Express Dispatch</span>
                 </div>
 
                 <div className="flex items-center justify-center gap-2">
-                  <RotateCcw size={16} className="text-amber-400" />
+                  <RotateCcw size={15} className="text-[#c4a1f5]" />
                   <span>7-Day Return</span>
                 </div>
               </div>
 
               {/* Delivery estimate */}
-              <div className="mt-4 rounded-3xl border border-white/10 bg-slate-900/40 p-6 backdrop-blur-xl">
-                <div className="mb-4 flex items-center gap-2">
-                  <Truck size={16} className="text-amber-400" />
-                  <h3 className="text-sm font-bold uppercase tracking-wider text-white">
+              <div className="mt-2 border border-white/[0.12] bg-[#150f1a] p-6">
+                <div className="mb-4 flex items-center gap-2.5">
+                  <Truck size={15} className="text-[#c4a1f5]" />
+                  <h3 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white">
                     Delivery Estimate
                   </h3>
                 </div>
@@ -277,9 +251,9 @@ const CartPage = () => {
                       value="India"
                       disabled
                       aria-label="Country"
-                      className="w-full appearance-none rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-xs text-white/70 outline-none"
+                      className="w-full appearance-none border border-white/[0.12] bg-[#0d0910] px-4 py-2.5 text-xs text-white/55 outline-none"
                     >
-                      <option value="India" className="bg-[#0b0f19]">
+                      <option value="India" className="bg-[#150f1a]">
                         India (Domestic)
                       </option>
                     </select>
@@ -294,13 +268,13 @@ const CartPage = () => {
                         setShippingMessage("");
                       }}
                       aria-label="State"
-                      className="w-full cursor-pointer appearance-none rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-xs text-white outline-none focus:border-amber-400/50"
+                      className="w-full cursor-pointer appearance-none border border-white/[0.12] bg-[#0d0910] px-4 py-2.5 text-xs text-white outline-none transition-colors focus:border-[#c4a1f5]"
                     >
                       {INDIAN_STATES.map((state) => (
                         <option
                           key={state}
                           value={state}
-                          className="bg-[#0b0f19]"
+                          className="bg-[#150f1a]"
                         >
                           {state}
                         </option>
@@ -326,15 +300,15 @@ const CartPage = () => {
                         setShippingCalculated(false);
                         setShippingMessage("");
                       }}
-                      placeholder="Enter 6-digit PIN"
+                      placeholder="6-digit PIN"
                       aria-label="Delivery PIN code"
-                      className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-xs text-white outline-none placeholder:text-white/30 focus:border-amber-400/50"
+                      className="w-full border border-white/[0.12] bg-[#0d0910] px-4 py-2.5 text-xs text-white outline-none transition-colors placeholder:text-white/30 focus:border-[#c4a1f5]"
                     />
 
                     <button
                       type="button"
                       onClick={handleCheckShipping}
-                      className="flex-shrink-0 rounded-xl border border-white/10 bg-white/10 px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-white/15"
+                      className="flex-shrink-0 border border-white/[0.16] bg-transparent px-4 py-2.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:border-[#c4a1f5] hover:bg-[#c4a1f5] hover:text-[#0d0910]"
                     >
                       Check
                     </button>
@@ -344,7 +318,7 @@ const CartPage = () => {
                 {shippingMessage && (
                   <p
                     className={`mt-3 flex items-center gap-1.5 text-xs font-medium ${
-                      shippingCalculated ? "text-emerald-400" : "text-rose-400"
+                      shippingCalculated ? "text-[#c4a1f5]" : "text-rose-400"
                     }`}
                   >
                     {shippingCalculated && <CheckCircle2 size={13} />}
@@ -356,15 +330,17 @@ const CartPage = () => {
 
             {/* Order summary */}
             <div className="flex flex-col gap-5 lg:sticky lg:top-28 lg:col-span-4">
-              <div className="flex flex-col gap-6 rounded-3xl border border-white/10 bg-slate-900/60 p-6 shadow-[0_20px_50px_rgba(0,0,0,0.6)] backdrop-blur-2xl md:p-8">
-                <h3 className="border-b border-white/10 pb-4 text-lg font-bold tracking-tight text-white">
+              <div className="flex flex-col gap-6 border border-white/[0.12] bg-[#150f1a] p-6 md:p-8">
+                <h3
+                  className={`${serif} border-b border-white/[0.12] pb-4 text-3xl font-normal italic tracking-[-0.02em] text-white`}
+                >
                   Order Summary
                 </h3>
 
                 {/* Coupon */}
-                <form onSubmit={handleApplyCoupon} className="space-y-2">
-                  <label className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                    <Tag size={12} className="text-amber-400" />
+                <form onSubmit={handleApplyCoupon} className="space-y-2.5">
+                  <label className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.22em] text-white/50">
+                    <Tag size={12} className="text-[#c4a1f5]" />
                     Promotional Voucher
                   </label>
 
@@ -374,12 +350,12 @@ const CartPage = () => {
                       value={couponCode}
                       onChange={(event) => setCouponCode(event.target.value)}
                       placeholder="e.g. AVI10"
-                      className="w-full rounded-xl border border-white/10 bg-slate-950/80 px-4 py-2.5 font-mono text-xs uppercase text-white outline-none transition-all placeholder:text-white/30 focus:border-amber-400/50"
+                      className="w-full border border-white/[0.12] bg-[#0d0910] px-4 py-2.5 font-mono text-xs uppercase text-white outline-none transition-colors placeholder:text-white/30 focus:border-[#c4a1f5]"
                     />
 
                     <button
                       type="submit"
-                      className="rounded-xl border border-white/10 bg-white/10 px-5 py-2.5 text-xs font-bold text-white transition-all duration-200 hover:border-amber-400 hover:bg-amber-400 hover:text-slate-950"
+                      className="border border-white/[0.16] bg-transparent px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-white transition-colors duration-200 hover:border-[#c4a1f5] hover:bg-[#c4a1f5] hover:text-[#0d0910]"
                     >
                       Apply
                     </button>
@@ -389,7 +365,7 @@ const CartPage = () => {
                     <p
                       className={`mt-1 text-[11px] ${
                         couponMessage.type === "success"
-                          ? "text-emerald-400"
+                          ? "text-[#c4a1f5]"
                           : "text-rose-400"
                       }`}
                     >
@@ -399,48 +375,50 @@ const CartPage = () => {
                 </form>
 
                 {/* Price breakdown */}
-                <div className="flex flex-col gap-3 border-y border-white/10 py-4 text-xs">
-                  <div className="flex items-center justify-between text-slate-400">
+                <div className="flex flex-col gap-3 border-y border-white/[0.12] py-5 text-xs">
+                  <div className="flex items-center justify-between text-white/55">
                     <span>Bag Subtotal</span>
-                    <span className="font-semibold text-white">
+                    <span className="font-medium text-white tabular-nums">
                       ₹{formatPrice(subtotal)}
                     </span>
                   </div>
 
                   {discount > 0 && (
-                    <div className="flex items-center justify-between text-emerald-400">
+                    <div className="flex items-center justify-between text-[#c4a1f5]">
                       <span>Promotional Discount (10%)</span>
-                      <span className="font-semibold">
+                      <span className="font-medium tabular-nums">
                         - ₹{formatPrice(discount)}
                       </span>
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between text-slate-400">
+                  <div className="flex items-center justify-between text-white/55">
                     <span>Estimated Shipping</span>
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#c4a1f5]">
                       Free
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between text-slate-400">
+                  <div className="flex items-center justify-between text-white/55">
                     <span>Estimated Taxes &amp; GST</span>
-                    <span className="text-slate-500">Included</span>
+                    <span className="text-white/40">Included</span>
                   </div>
                 </div>
 
                 {/* Total */}
                 <div className="flex items-baseline justify-between">
                   <div>
-                    <span className="block text-xs font-bold uppercase tracking-wider text-slate-400">
+                    <span className="block text-[10px] font-semibold uppercase tracking-[0.22em] text-white/50">
                       Total Payable
                     </span>
-                    <span className="text-[10px] text-slate-500">
+                    <span className="text-[10px] text-white/35">
                       All local taxes included
                     </span>
                   </div>
 
-                  <span className="text-2xl font-black tracking-tight text-amber-300 md:text-3xl">
+                  <span
+                    className={`${serif} text-3xl font-normal tracking-tight text-[#d9b55f] tabular-nums md:text-4xl`}
+                  >
                     ₹{formatPrice(finalTotal)}
                   </span>
                 </div>
@@ -449,15 +427,18 @@ const CartPage = () => {
                 <button
                   type="button"
                   onClick={() => navigate("/checkout")}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-300 via-amber-400 to-amber-500 py-4 text-xs font-black uppercase tracking-widest text-slate-950 shadow-[0_0_25px_rgba(251,191,36,0.35)] transition-all duration-300 hover:shadow-[0_0_35px_rgba(251,191,36,0.55)] active:scale-[0.98]"
+                  className="group flex w-full items-center justify-center gap-2.5 border border-[#d9b55f] bg-[#d9b55f] py-4 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#0d0910] transition-colors duration-300 hover:bg-transparent hover:text-[#d9b55f] active:scale-[0.98]"
                 >
                   <Lock size={14} />
                   <span>Secure Checkout</span>
-                  <ArrowRight size={14} />
+                  <ArrowRight
+                    size={14}
+                    className="transition-transform duration-300 group-hover:translate-x-1"
+                  />
                 </button>
 
-                <p className="flex items-center justify-center gap-1.5 text-center text-[10px] text-slate-500">
-                  <ShieldCheck size={13} className="text-emerald-400" />
+                <p className="flex items-center justify-center gap-1.5 text-center text-[10px] text-white/40">
+                  <ShieldCheck size={13} className="text-[#c4a1f5]" />
                   <span>256-bit encrypted checkout with bank-grade safety</span>
                 </p>
               </div>
@@ -473,9 +454,11 @@ const CartPage = () => {
         maxWidth="max-w-[760px]"
       >
         {selectedProduct && selectedItem && (
-          <div className="flex w-full flex-col gap-6 p-2 text-slate-100 md:flex-row">
+          <div
+            className={`${sans} flex w-full flex-col gap-6 bg-[#150f1a] p-2 text-[#f4f1f8] md:flex-row`}
+          >
             {/* Product image */}
-            <div className="flex aspect-square w-full items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03] p-6 md:w-1/2">
+            <div className="flex aspect-square w-full items-center justify-center border border-white/[0.12] bg-[#0d0910] p-6 md:w-1/2">
               {getProductImage(selectedProduct) ? (
                 <img
                   src={getProductImage(selectedProduct)}
@@ -483,38 +466,42 @@ const CartPage = () => {
                   className="max-h-full max-w-full object-contain drop-shadow-2xl"
                 />
               ) : (
-                <ShoppingBag size={48} className="text-slate-500" />
+                <ShoppingBag size={48} className="text-white/25" />
               )}
             </div>
 
             {/* Product information */}
             <div className="flex w-full flex-col justify-between gap-4 md:w-1/2">
               <div>
-                <span className="rounded-full border border-amber-400/25 bg-amber-400/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-400">
+                <span className="border border-[#c4a1f5]/35 bg-[#c4a1f5]/10 px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.2em] text-[#c4a1f5]">
                   {selectedProduct.seller || "Official Brand"}
                 </span>
 
-                <h3 className="mt-2 text-xl font-bold leading-snug text-white">
+                <h3
+                  className={`${serif} mt-3 text-3xl font-normal italic leading-tight text-white`}
+                >
                   {selectedProduct.name || "Product"}
                 </h3>
 
-                <div className="mt-3 flex items-center gap-3">
-                  <span className="text-2xl font-black text-white">
+                <div className="mt-3 flex items-baseline gap-3">
+                  <span
+                    className={`${serif} text-3xl font-normal text-[#d9b55f] tabular-nums`}
+                  >
                     ₹{formatPrice(selectedProduct.price)}
                   </span>
 
                   {(selectedProduct.ratings ?? selectedProduct.rating) !=
                     null && (
-                    <span className="flex items-center gap-1 rounded bg-amber-400 px-2 py-0.5 text-xs font-bold text-slate-950">
+                    <span className="border border-white/[0.14] px-2 py-0.5 text-[10px] font-medium text-white/70">
                       {selectedProduct.ratings ?? selectedProduct.rating} ★
                     </span>
                   )}
                 </div>
 
                 {(selectedItem.size || selectedItem.color) && (
-                  <div className="mt-4 flex items-center gap-2 text-xs">
+                  <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px]">
                     {selectedItem.size && (
-                      <span className="rounded-lg border border-white/10 bg-white/5 px-3 py-1">
+                      <span className="border border-white/[0.12] bg-[#0d0910] px-3 py-1 text-white/55">
                         Size:{" "}
                         <strong className="text-white">
                           {selectedItem.size}
@@ -523,7 +510,7 @@ const CartPage = () => {
                     )}
 
                     {selectedItem.color && (
-                      <span className="rounded-lg border border-white/10 bg-white/5 px-3 py-1">
+                      <span className="border border-white/[0.12] bg-[#0d0910] px-3 py-1 text-white/55">
                         Color:{" "}
                         <strong className="text-white">
                           {selectedItem.color}
@@ -533,27 +520,17 @@ const CartPage = () => {
                   </div>
                 )}
 
-                <p className="mt-4 line-clamp-3 text-xs leading-relaxed text-slate-400">
+                <p className="mt-4 line-clamp-3 text-xs leading-relaxed text-white/55">
                   {selectedProduct.description ||
-                    "Experience top-tier quality with this product from our exclusive curated line."}
+                    "Experience top-tier quality with this piece from our curated runway line."}
                 </p>
-
-                {productsLoading && (
-                  <p className="mt-3 text-xs text-slate-400">
-                    Loading product details…
-                  </p>
-                )}
-
-                {productsError && (
-                  <p className="mt-3 text-xs text-rose-400">{productsError}</p>
-                )}
               </div>
 
-              <div className="flex gap-3 border-t border-white/10 pt-4">
+              <div className="flex gap-3 border-t border-white/[0.12] pt-4">
                 <button
                   type="button"
                   onClick={() => setSelectedItem(null)}
-                  className="flex-1 rounded-xl border border-white/15 bg-white/[0.05] py-2.5 text-xs font-semibold text-white transition-colors hover:bg-white/10"
+                  className="flex-1 border border-white/[0.16] bg-transparent py-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/75 transition-colors hover:border-[#c4a1f5] hover:text-[#c4a1f5]"
                 >
                   Close
                 </button>
@@ -561,7 +538,7 @@ const CartPage = () => {
                 <Link
                   to={`/shop/${selectedProduct.id}`}
                   onClick={() => setSelectedItem(null)}
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-amber-400 py-2.5 text-center text-xs font-bold text-slate-950 shadow-md transition-colors hover:bg-amber-300"
+                  className="flex flex-1 items-center justify-center gap-1.5 border border-[#d9b55f] bg-[#d9b55f] py-3 text-center text-[10px] font-semibold uppercase tracking-[0.2em] text-[#0d0910] transition-colors hover:bg-transparent hover:text-[#d9b55f]"
                 >
                   <span>Product Details</span>
                   <ArrowRight size={13} />

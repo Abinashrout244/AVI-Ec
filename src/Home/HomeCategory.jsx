@@ -4,72 +4,68 @@ import { motion, useReducedMotion } from "framer-motion";
 import CategoryCard from "./CategoryCard";
 import icon from "../assets/icons/cube.svg";
 
+const ASSETS = "https://reel-ref-try-the-look.vercel.app/assets";
+
 const categoryList = [
   {
-    imgUrl:
-      "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=600&q=80",
-    imgAlt: "DSLR Camera",
+    imgUrl: `${ASSETS}/original-look-1.webp`,
+    imgAlt: "The City Edit — Nike Runway Look 01",
     iconName: icon,
-    title: "DSLR Camera",
-    categoryKey: "DSLR Camera",
-    count: "240+ Items",
-    emoji: "📷",
-    accent: "#818cf8",
+    title: "The City Edit",
+    categoryKey: "The City Edit",
+    lookIndex: 0,
+    count: "3 Pieces",
+    accent: "#c4a1f5",
   },
   {
-    imgUrl:
-      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80",
-    imgAlt: "Shoes",
+    imgUrl: `${ASSETS}/original-look-5.webp`,
+    imgAlt: "Gallery Opening — Nike Runway Look 02",
     iconName: icon,
-    title: "Shoes",
-    categoryKey: "Shoes",
-    count: "1.2k+ Items",
-    emoji: "👟",
-    accent: "#34d399",
+    title: "Gallery Opening",
+    categoryKey: "Gallery Opening",
+    lookIndex: 1,
+    count: "3 Pieces",
+    accent: "#d9b55f",
   },
   {
-    imgUrl:
-      "https://images.unsplash.com/photo-1756705533779-105bf34e0722?fm=jpg&q=60&w=1200&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-    imgAlt: "Photography",
+    imgUrl: `${ASSETS}/original-look-4.webp`,
+    imgAlt: "Gallery Opening II — Nike Runway Look 03",
     iconName: icon,
-    title: "Photography",
-    categoryKey: "Photography",
-    count: "180+ Items",
-    emoji: "🎞️",
-    accent: "#f59e0b",
+    title: "Gallery Opening II",
+    categoryKey: "Gallery Opening II",
+    lookIndex: 2,
+    count: "3 Pieces",
+    accent: "#c4a1f5",
   },
   {
-    imgUrl:
-      "https://i.pinimg.com/736x/40/f8/e0/40f8e031add6ee1019966446130bc235.jpg",
-    imgAlt: "Formal Dress",
+    imgUrl: `${ASSETS}/original-look-6.webp`,
+    imgAlt: "Studio Day — Nike Runway Look 04",
     iconName: icon,
-    title: "Formal Dress",
-    categoryKey: "Formal Dress",
-    count: "560+ Items",
-    emoji: "👔",
-    accent: "#38bdf8",
+    title: "Studio Day",
+    categoryKey: "Studio Day",
+    lookIndex: 3,
+    count: "3 Pieces",
+    accent: "#d9b55f",
   },
   {
-    imgUrl:
-      "http://www.galaxybags.com.pk/cdn/shop/files/IMG_1844.jpg?v=1714918713",
-    imgAlt: "Colorful Bags",
+    imgUrl: `${ASSETS}/original-look-3.webp`,
+    imgAlt: "Studio Day II — Nike Runway Look 05",
     iconName: icon,
-    title: "Colorful Bags",
-    categoryKey: "Bags",
-    count: "390+ Items",
-    emoji: "👜",
-    accent: "#f472b6",
+    title: "Studio Day II",
+    categoryKey: "Studio Day II",
+    lookIndex: 4,
+    count: "3 Pieces",
+    accent: "#c4a1f5",
   },
   {
-    imgUrl:
-      "https://www.hello-hayley.com/wp-content/uploads/2024/08/funky-living-room-ideas-1-683x1024.jpg",
-    imgAlt: "Home Decor",
+    imgUrl: `${ASSETS}/original-look-2.webp`,
+    imgAlt: "Studio Day III — Nike Runway Look 06",
     iconName: icon,
-    title: "Home Decor",
-    categoryKey: "Home Decor",
-    count: "820+ Items",
-    emoji: "🛋️",
-    accent: "#fb923c",
+    title: "Studio Day III",
+    categoryKey: "Studio Day III",
+    lookIndex: 5,
+    count: "3 Pieces",
+    accent: "#d9b55f",
   },
 ];
 
@@ -93,12 +89,13 @@ const HomeCategory = () => {
 
   const containerVariants = {
     hidden: {},
-    visible: { transition: { staggerChildren: reduce ? 0 : 0.1 } },
+    visible: { transition: { staggerChildren: reduce ? 0 : 0.08 } },
   };
   const itemVariants = {
-    hidden: reduce ? { opacity: 1 } : { opacity: 0, y: 32 },
+    hidden: reduce ? { opacity: 1 } : { opacity: 0, y: 28 },
     visible: { opacity: 1, y: 0, transition: { duration: 0.9, ease } },
   };
+
   const Arrow = () => (
     <svg
       viewBox="0 0 24 24"
@@ -113,73 +110,82 @@ const HomeCategory = () => {
       <path d="M3 12h17M14 6l6 6-6 6" />
     </svg>
   );
+
   return (
-    <div className="flex flex-col gap-12 py-20 px-2 md:px-8">
-      {/* Header */}
-      <motion.div
-        initial={reduce ? false : { opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.3 }}
-        transition={{ duration: 0.9, ease }}
-        className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-end"
-      >
-        <div>
-          <p className="mb-6 flex items-center gap-4 text-[11px] font-medium uppercase tracking-[0.3em] text-white/55">
-            <span className="h-px w-10 bg-white/40" />
-            Browse categories
-          </p>
-          <h2
-            className={`${serif} text-[clamp(2.8rem,6vw,5.2rem)] font-normal leading-[0.96] tracking-[-0.025em]`}
+    <section
+      className={`${sans} w-full bg-[#0d0910] text-[#f4f1f8] px-4 sm:px-6 md:px-10 py-20`}
+      style={{
+        background:
+          "radial-gradient(ellipse 65% 55% at 50% 0%, rgba(196,161,245,0.08), transparent 70%), #0d0910",
+      }}
+    >
+      <div className="mx-auto max-w-7xl flex flex-col gap-12">
+        {/* Header */}
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.9, ease }}
+          className="flex flex-col items-start justify-between gap-8 border-b border-white/[0.12] pb-8 md:flex-row md:items-end"
+        >
+          <div>
+            <p className="mb-5 flex items-center gap-4 text-[11px] font-medium uppercase tracking-[0.3em] text-white/55">
+              <span className="h-px w-10 bg-[#c4a1f5]/60" />
+              Try the Look
+            </p>
+            <h2
+              className={`${serif} text-[clamp(2.8rem,6vw,4.8rem)] font-normal leading-[0.96] tracking-[-0.025em] text-white`}
+            >
+              Shop by <span className="italic text-[#c4a1f5]">look.</span>
+            </h2>
+          </div>
+
+          <Link
+            to="/shop"
+            className="group inline-flex items-center gap-3 border-b border-white/25 pb-1.5 text-[11px] font-medium uppercase tracking-[0.24em] text-white/80 transition-colors duration-500 hover:border-[#c4a1f5] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c4a1f5]"
           >
-            Shop by <span className="italic text-[#c4a1f5]">category</span>
-          </h2>
-        </div>
+            View all looks
+            <Arrow />
+          </Link>
+        </motion.div>
 
-        <Link
-          to="/shop"
-          className="group inline-flex items-center gap-3 border-b border-white/25 pb-1.5 text-[11px] font-medium uppercase tracking-[0.24em] text-white/80 transition-colors duration-500 hover:border-[#c4a1f5] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c4a1f5]"
+        {/* Category Grid */}
+        <motion.div
+          variants={containerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.1 }}
+          className="grid grid-cols-2 sm:grid-cols-3 gap-4 md:gap-5"
         >
-          View all categories
-          <Arrow />
-        </Link>
-      </motion.div>
+          {categoryList.map((item, index) => (
+            <motion.div key={item.categoryKey || index} variants={itemVariants}>
+              <CategoryCard
+                {...item}
+                index={index}
+                to={`/shop?look=${item.lookIndex}`}
+              />
+            </motion.div>
+          ))}
+        </motion.div>
 
-      {/* Category Grid */}
-
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.1 }}
-        className="grid grid-cols-2 sm:grid-cols-3 gap-4 md:gap-5"
-      >
-        {categoryList.map((item, index) => (
-          <motion.div key={item.categoryKey || index} variants={itemVariants}>
-            <CategoryCard
-              {...item}
-              to={`/shop?category=${encodeURIComponent(item.categoryKey)}`}
-            />
-          </motion.div>
-        ))}
-      </motion.div>
-
-      {/* Bottom CTA */}
-      <motion.div
-        initial={reduce ? false : { opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.8, ease }}
-        className="flex justify-center pt-4"
-      >
-        <Link
-          to="/shop"
-          className="group inline-flex items-center gap-3 border border-[#d9b55f] bg-[#d9b55f] px-9 py-4 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#0d0910] transition-colors duration-500 hover:bg-transparent hover:text-[#d9b55f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c4a1f5]"
+        {/* Bottom CTA */}
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8, ease }}
+          className="flex justify-center pt-4"
         >
-          Explore all products
-          <Arrow />
-        </Link>
-      </motion.div>
-    </div>
+          <Link
+            to="/shop"
+            className="group inline-flex items-center gap-3 border border-[#d9b55f] bg-[#d9b55f] px-9 py-4 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#0d0910] transition-colors duration-500 hover:bg-transparent hover:text-[#d9b55f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c4a1f5]"
+          >
+            Explore Runway
+            <Arrow />
+          </Link>
+        </motion.div>
+      </div>
+    </section>
   );
 };
 
