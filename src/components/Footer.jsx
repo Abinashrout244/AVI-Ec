@@ -11,11 +11,12 @@ const COLUMNS = [
   {
     title: "Shop",
     links: [
-      { text: "All Products", to: "/shop" },
-      { text: "Shoes", to: "/shop" },
-      { text: "Beauty", to: "/shop" },
-      { text: "Phones", to: "/shop" },
-      { text: "Bags", to: "/shop" },
+      { text: "All Looks", to: "/shop" },
+      { text: "Shoes", to: "/shop?item=tatum-5-orbit-copy" },
+      { text: "Hoodies", to: "/shop?item=hoodie-black" },
+      { text: "Sweatshirts", to: "/shop?item=sweatshirt" },
+      { text: "Tees", to: "/shop?item=tshirt" },
+      { text: "The City Edit", to: "/shop?look=0" },
     ],
   },
   {
@@ -23,7 +24,9 @@ const COLUMNS = [
     links: [
       { text: "Journal", to: "/blog" },
       { text: "About", to: "/about" },
-      { text: "FAQs", to: "/about" },
+      { text: "Contact", to: "/contact" },
+      { text: "Orders", to: "/orders" },
+      { text: "Wishlist", to: "/like-page" },
     ],
   },
   {
@@ -38,8 +41,8 @@ const COLUMNS = [
 
 const CONTACT = [
   { text: "Bhubaneswar, India", href: "https://maps.google.com" },
-  { text: "+91 8123456789", href: "tel:+918249281685" },
-  { text: "info@shopcart.com", href: "mailto:info@shopcart.com" },
+  { text: "+91 8249281685", href: "tel:+918249281685" },
+  { text: "support@avistore.in", href: "mailto:support@avistore.in" },
 ];
 
 const SOCIAL = [
@@ -230,8 +233,6 @@ const Footer = () => {
       </div>
 
       {/* ── Oversized wordmark, cropped at the bottom ── */}
-      {/* SVG scales to the exact container width, so every letter is the same
-          size/height (all caps) and it never overflows or crops on any screen */}
       <div
         aria-hidden="true"
         className="mx-auto max-w-[1500px] select-none px-6 pb-4 md:px-12"
